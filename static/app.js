@@ -13,6 +13,19 @@ const PRESETS = [
     bg_image: "radial-gradient(circle at 15% 15%, #1e3a8a 0%, transparent 45%), radial-gradient(circle at 85% 20%, #4c1d95 0%, transparent 45%), linear-gradient(160deg, #070b14 0%, #0f172a 100%)"
   },
   {
+    id: "frost-glass", name: "Frost Glass",
+    bg_color: "#eef2f7", surface_color: "#ffffff", border_color: "#d8e0ec",
+    accent_color: "#2563eb", text_color: "#0f172a", muted_color: "#64748b",
+    card_style: "glass",
+    bg_image: "radial-gradient(circle at 18% 12%, #dbeafe 0%, transparent 48%), radial-gradient(circle at 85% 18%, #e9d5ff 0%, transparent 46%), linear-gradient(160deg, #f8fafc 0%, #eef2f7 100%)"
+  },
+  {
+    id: "paper", name: "Warm Paper",
+    bg_color: "#f5f4ef", surface_color: "#ffffff", border_color: "#e2dfd7",
+    accent_color: "#2563eb", text_color: "#18181b", muted_color: "#71717a",
+    card_style: "solid", bg_image: ""
+  },
+  {
     id: "nord", name: "Nord Frost",
     bg_color: "#242933", surface_color: "#2e3440", border_color: "#3b4252",
     accent_color: "#88c0d0", text_color: "#eceff4", muted_color: "#9aa5b8",
@@ -35,12 +48,6 @@ const PRESETS = [
     bg_color: "#000000", surface_color: "#0a0a0a", border_color: "#1f1f1f",
     accent_color: "#f59e0b", text_color: "#fafafa", muted_color: "#737373",
     card_style: "minimal", bg_image: ""
-  },
-  {
-    id: "paper", name: "Warm Paper",
-    bg_color: "#f5f4ef", surface_color: "#ffffff", border_color: "#e2dfd7",
-    accent_color: "#2563eb", text_color: "#18181b", muted_color: "#71717a",
-    card_style: "solid", bg_image: ""
   }
 ];
 
@@ -57,6 +64,9 @@ const SEARCH_URLS = {
   kagi: "https://kagi.com/search?q=",
   bing: "https://www.bing.com/search?q=",
 };
+
+const ICON_APPS = `<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>`;
+const ICON_LIST = `<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/>`;
 
 let state = {
   config: null,
@@ -76,6 +86,16 @@ function showToast(msg) {
   el.classList.remove("hidden");
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => el.classList.add("hidden"), 2400);
+}
+
+function isLightHex(hex) {
+  if (!hex || typeof hex !== "string") return false;
+  const h = hex.replace("#", "").trim();
+  if (h.length !== 6) return false;
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 155;
 }
 
 function isPublicHost(href) {
@@ -111,11 +131,11 @@ function resolveIcon(icon, href = "") {
   }
   if (s.startsWith("mdi-")) {
     const name = s.slice(4);
-    return { type: "img", url: `https://api.iconify.design/mdi/${encodeURIComponent(name)}.svg?color=%2394a3b8`, fallbackFav: fav };
+    return { type: "img", url: `https://api.iconify.design/mdi/${encodeURIComponent(name)}.svg?color=%2364748b`, fallbackFav: fav };
   }
   if (s.startsWith("si-")) {
     const name = s.slice(3);
-    return { type: "img", url: `https://api.iconify.design/simple-icons/${encodeURIComponent(name)}.svg?color=%2394a3b8`, fallbackFav: fav };
+    return { type: "img", url: `https://api.iconify.design/simple-icons/${encodeURIComponent(name)}.svg?color=%2364748b`, fallbackFav: fav };
   }
   if (s.endsWith(".svg")) {
     return { type: "img", url: `https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/svg/${s}`, fallbackFav: fav };
@@ -170,9 +190,24 @@ window.__imgErr = function(img, fallbackFav, initials) {
   const p = img.parentElement;
   if (p) {
     p.classList.add("fallback");
-    p.textContent = initials;
+    const span = document.createElement("span");
+    span.textContent = initials;
+    img.replaceWith(span);
   }
 };
+
+function currentLayoutMode() {
+  return (state.theme?.layout_mode === "list") ? "list" : "apps";
+}
+
+function syncLayoutToggleIcon() {
+  const icon = $("#layout-toggle-icon");
+  const btn = $("#layout-toggle-btn");
+  if (!icon || !btn) return;
+  const isApps = currentLayoutMode() === "apps";
+  icon.innerHTML = isApps ? ICON_LIST : ICON_APPS;
+  btn.title = isApps ? "Switch to Classic List" : "Switch to App Groups";
+}
 
 function applyTheme(t) {
   const root = document.documentElement;
@@ -180,6 +215,7 @@ function applyTheme(t) {
   root.style.setProperty("--surface", t.surface_color);
   root.style.setProperty("--border", t.border_color);
   root.style.setProperty("--accent", t.accent_color);
+  root.style.setProperty("--accent-fg", isLightHex(t.accent_color) ? "#0b0f17" : "#ffffff");
   root.style.setProperty("--text", t.text_color);
   root.style.setProperty("--muted", t.muted_color);
   root.style.setProperty("--radius", `${t.border_radius}px`);
@@ -195,10 +231,12 @@ function applyTheme(t) {
     if (fl.getAttribute("href") !== FONT_URLS[t.font_family]) fl.setAttribute("href", FONT_URLS[t.font_family]);
   }
 
+  document.body.dataset.tone = isLightHex(t.bg_color) ? "light" : "dark";
   document.body.dataset.cardStyle = t.card_style;
   document.body.dataset.density = t.density;
   document.body.classList.toggle("hide-desc", !t.show_descriptions);
   document.body.classList.toggle("hide-icons", !t.show_icons);
+  document.body.classList.toggle("show-app-labels", Boolean(t.show_app_labels));
 
   const bgLayer = $("#bg-layer");
   const bgOverlay = $("#bg-overlay");
@@ -218,6 +256,7 @@ function applyTheme(t) {
   $("#search-trigger").style.display = t.show_search ? "" : "none";
   $("#bookmarks-root").classList.toggle("hidden", !t.show_bookmarks);
 
+  syncLayoutToggleIcon();
   updateBrandAndFavicon(t);
   renderServices();
   renderBookmarks();
@@ -325,14 +364,101 @@ function statusBadge(id) {
   return `<span class="svc-status" title="${title}"><span class="dot ${info.status}"></span></span>`;
 }
 
+function statusSummaryText(info) {
+  if (!info || state.theme?.status_style === "hidden") return "";
+  const parts = [info.status.toUpperCase()];
+  if (info.latency_ms != null) parts.push(`${info.latency_ms}ms`);
+  else if (info.detail && info.status !== "up") parts.push(info.detail);
+  return parts.join(" • ");
+}
+
+function groupHealthClass(group) {
+  if (state.theme?.status_style === "hidden") return "hidden";
+  let seen = 0, down = 0, starting = 0;
+  for (const s of group.services) {
+    const st = state.status[s.id];
+    if (!st) continue;
+    seen++;
+    if (st.status === "down") down++;
+    else if (st.status === "starting") starting++;
+  }
+  if (!seen) return "hidden";
+  if (down > 0) return "down";
+  if (starting > 0) return "warn";
+  return "";
+}
+
 function renderServices() {
   if (!state.config) return;
+  const root = $("#services-root");
+  const mode = currentLayoutMode();
+  root.className = `services-grid mode-${mode}`;
   const target = state.config.settings?.target || "_blank";
+  const hideStatus = state.theme?.status_style === "hidden";
+
+  if (mode === "apps") {
+    const html = state.config.services.map((g, gIdx) => {
+      const tiles = g.services.map((svc) => {
+        const iconInfo = resolveIcon(svc.icon, svc.href);
+        const initials = esc(svc.name.slice(0, 2).toUpperCase());
+        const info = state.status[svc.id];
+        const dotCls = (!hideStatus && info) ? info.status : "hidden";
+        const tipStCls = (!hideStatus && info) ? info.status : "";
+        const tipStTxt = statusSummaryText(info);
+
+        let squircleClass = "app-squircle";
+        let inner = `<span>${initials}</span>`;
+        if (iconInfo?.type === "emoji") {
+          squircleClass += " emoji";
+          inner = `<span>${esc(iconInfo.text)}</span>`;
+        } else if (iconInfo?.type === "img") {
+          const fb = iconInfo.fallbackFav ? esc(iconInfo.fallbackFav) : "";
+          inner = `<img src="${esc(iconInfo.url)}" alt="" loading="lazy" onerror="__imgErr(this,'${fb}','${initials}')" />`;
+        } else {
+          squircleClass += " fallback";
+        }
+
+        const ariaLabel = esc(svc.description ? `${svc.name} — ${svc.description}` : svc.name);
+        return `
+          <a class="app-tile" href="${esc(svc.href)}" target="${esc(target)}" rel="noopener noreferrer" data-id="${esc(svc.id)}" aria-label="${ariaLabel}">
+            <div class="${squircleClass}">
+              ${inner}
+              <span class="app-dot ${dotCls}" data-dot-for="${esc(svc.id)}"></span>
+            </div>
+            <span class="app-label">${esc(svc.name)}</span>
+            <div class="app-tooltip" role="tooltip">
+              <div class="tip-name">${esc(svc.name)}</div>
+              ${svc.description ? `<div class="tip-desc">${esc(svc.description)}</div>` : ""}
+              <div class="tip-status ${tipStCls}" data-tip-for="${esc(svc.id)}">${esc(tipStTxt)}</div>
+            </div>
+          </a>
+        `;
+      }).join("");
+
+      const hCls = groupHealthClass(g);
+      return `
+        <section class="app-group" data-group-idx="${gIdx}">
+          <div class="app-folder">
+            <div class="app-grid">${tiles}</div>
+          </div>
+          <div class="app-folder-meta">
+            <span class="folder-health ${hCls}" data-group-health="${gIdx}"></span>
+            <span>${esc(g.name)}</span>
+            <span class="folder-count">${g.services.length}</span>
+          </div>
+        </section>
+      `;
+    }).join("");
+    root.innerHTML = html;
+    return;
+  }
+
+  // Classic List Layout
   const html = state.config.services.map((g) => {
     const cards = g.services.map((svc) => {
       const iconInfo = resolveIcon(svc.icon, svc.href);
       const initials = esc(svc.name.slice(0, 2).toUpperCase());
-      let iconHtml = `<div class="svc-icon fallback">${initials}</div>`;
+      let iconHtml = `<div class="svc-icon fallback"><span>${initials}</span></div>`;
       if (iconInfo?.type === "emoji") {
         iconHtml = `<div class="svc-icon emoji">${esc(iconInfo.text)}</div>`;
       } else if (iconInfo?.type === "img") {
@@ -346,7 +472,7 @@ function renderServices() {
             <div class="svc-name">${esc(svc.name)}</div>
             ${svc.description ? `<div class="svc-desc">${esc(svc.description)}</div>` : ""}
           </div>
-          ${statusBadge(svc.id)}
+          <span class="svc-status-slot" data-slot-for="${esc(svc.id)}">${statusBadge(svc.id)}</span>
         </a>
       `;
     }).join("");
@@ -357,12 +483,84 @@ function renderServices() {
       </section>
     `;
   }).join("");
-  $("#services-root").innerHTML = html;
+  root.innerHTML = html;
+}
+
+function updateServiceStatuses() {
+  if (!state.config) return;
+  const mode = currentLayoutMode();
+  const hideStatus = state.theme?.status_style === "hidden";
+
+  if (mode === "apps") {
+    state.config.services.forEach((g, gIdx) => {
+      const gh = document.querySelector(`[data-group-health="${gIdx}"]`);
+      if (gh) gh.className = `folder-health ${groupHealthClass(g)}`;
+      for (const svc of g.services) {
+        const info = state.status[svc.id];
+        const dot = document.querySelector(`[data-dot-for="${CSS.escape(svc.id)}"]`);
+        if (dot) dot.className = `app-dot ${(!hideStatus && info) ? info.status : "hidden"}`;
+        const tip = document.querySelector(`[data-tip-for="${CSS.escape(svc.id)}"]`);
+        if (tip) {
+          tip.className = `tip-status ${(!hideStatus && info) ? info.status : ""}`;
+          tip.textContent = statusSummaryText(info);
+        }
+      }
+    });
+  } else {
+    for (const g of state.config.services) {
+      for (const svc of g.services) {
+        const slot = document.querySelector(`[data-slot-for="${CSS.escape(svc.id)}"]`);
+        if (slot) slot.innerHTML = statusBadge(svc.id);
+      }
+    }
+  }
 }
 
 function renderBookmarks() {
   if (!state.config) return;
+  const root = $("#bookmarks-root");
+  const mode = currentLayoutMode();
+  root.className = `bookmarks-section mode-${mode}${state.theme?.show_bookmarks ? "" : " hidden"}`;
   const target = state.config.settings?.target || "_blank";
+
+  if (mode === "apps") {
+    const html = state.config.bookmarks.map((g) => {
+      const items = g.items.map((b) => {
+        const iconInfo = resolveIcon(b.icon, b.href);
+        const abbr = esc(b.abbr || b.name.slice(0, 2).toUpperCase());
+        let cls = "dock-squircle";
+        let inner = `<span>${abbr}</span>`;
+        if (iconInfo?.type === "emoji") {
+          cls += " emoji";
+          inner = `<span>${esc(iconInfo.text)}</span>`;
+        } else if (iconInfo?.type === "img") {
+          const fb = iconInfo.fallbackFav ? esc(iconInfo.fallbackFav) : "";
+          inner = `<img src="${esc(iconInfo.url)}" alt="" loading="lazy" onerror="__imgErr(this,'${fb}','${abbr}')" />`;
+        } else {
+          cls += " fallback";
+        }
+        return `
+          <a class="dock-item" href="${esc(b.href)}" target="${esc(target)}" rel="noopener noreferrer" aria-label="${esc(b.name)}">
+            <div class="${cls}">${inner}</div>
+            <span class="app-label">${esc(b.name)}</span>
+            <div class="app-tooltip" role="tooltip">
+              <div class="tip-name">${esc(b.name)}</div>
+              ${b.description ? `<div class="tip-desc">${esc(b.description)}</div>` : ""}
+            </div>
+          </a>
+        `;
+      }).join("");
+      return `
+        <div class="dock-wrap">
+          <div class="bookmark-dock">${items}</div>
+          <div class="dock-label">${esc(g.name)}</div>
+        </div>
+      `;
+    }).join("");
+    root.innerHTML = html;
+    return;
+  }
+
   const html = state.config.bookmarks.map((g) => {
     const items = g.items.map((b) => {
       const iconInfo = resolveIcon(b.icon, b.href);
@@ -387,7 +585,7 @@ function renderBookmarks() {
       </div>
     `;
   }).join("");
-  $("#bookmarks-root").innerHTML = html;
+  root.innerHTML = html;
 }
 
 /* Command Palette */
@@ -426,6 +624,10 @@ function updatePalette(q) {
   }
   if (!query || "customize theme studio".includes(query)) {
     items.push({ title: "Open Theme & Config Studio", sub: "Customize colors, layout, CSS, YAML", tag: "Action", action: openDrawer });
+  }
+  if (!query || "layout apps folders list view switch".includes(query)) {
+    const nextLabel = currentLayoutMode() === "apps" ? "Classic List" : "App Groups";
+    items.push({ title: `Switch Layout to ${nextLabel}`, sub: "Toggle between App Groups and Classic List", tag: "Action", action: toggleLayoutMode });
   }
   if (!query || "reload refresh config".includes(query)) {
     items.push({ title: "Reload Dashboard Config", sub: "Re-read YAML files from disk", tag: "Action", action: () => loadAll(true) });
@@ -471,6 +673,28 @@ function runPaletteItem(idx) {
   closePalette();
   if (it.action) it.action();
   else if (it.href) window.open(it.href, state.config?.settings?.target || "_blank", "noopener,noreferrer");
+}
+
+async function persistTheme(toastMsg) {
+  try {
+    const res = await fetch("/api/theme", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state.theme),
+    });
+    const d = await res.json();
+    if (toastMsg) showToast(d.ok ? toastMsg : `Error: ${d.error}`);
+  } catch {
+    if (toastMsg) showToast("Failed to save theme");
+  }
+}
+
+function toggleLayoutMode() {
+  if (!state.theme) return;
+  state.theme.layout_mode = currentLayoutMode() === "apps" ? "list" : "apps";
+  syncDrawerControls();
+  applyTheme(state.theme);
+  persistTheme(state.theme.layout_mode === "apps" ? "Switched to App Groups" : "Switched to Classic List");
 }
 
 /* Studio Drawer */
@@ -541,7 +765,6 @@ async function loadAll(notify = false) {
   $("#css-editor").value = cfg.custom_css || "";
 
   applyTheme(state.theme);
-  renderBookmarks();
   if (notify) showToast("Config reloaded");
 }
 
@@ -557,7 +780,7 @@ async function pollStatus() {
   try {
     const res = await fetch("/api/status");
     state.status = await res.json();
-    renderServices();
+    updateServiceStatuses();
   } catch {}
 }
 
@@ -572,6 +795,7 @@ function bindEvents() {
     else if (e.key === "Escape") { closePalette(); }
   });
 
+  $("#layout-toggle-btn").addEventListener("click", toggleLayoutMode);
   $("#reload-btn").addEventListener("click", () => loadAll(true));
   $("#customize-btn").addEventListener("click", openDrawer);
   $("#drawer-close").addEventListener("click", closeDrawer);
@@ -635,20 +859,13 @@ function bindEvents() {
     }
   });
 
-  $("#save-theme-btn").addEventListener("click", async () => {
-    const res = await fetch("/api/theme", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(state.theme),
-    });
-    const d = await res.json();
-    showToast(d.ok ? "Theme saved to rustpage-theme.json" : `Error: ${d.error}`);
-  });
+  $("#save-theme-btn").addEventListener("click", () => persistTheme("Theme saved to rustpage-theme.json"));
 
   $("#reset-theme-btn").addEventListener("click", () => {
     const def = PRESETS[0];
     state.theme = {
       ...state.theme, ...def, preset: "obsidian",
+      layout_mode: "apps", show_app_labels: false,
       font_family: "Inter", border_radius: 10, max_width: 1120, columns: 4,
       density: "normal", status_style: "dot", bg_blur: 0, bg_dim: 65,
       show_stats: true, show_swap: true, show_temp: true, show_disks: true,

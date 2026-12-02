@@ -5,7 +5,8 @@ An ultra-lightweight, deeply customizable homelab dashboard written in Rust — 
 - **~2.6 MiB RAM** at runtime (~55x smaller than Next.js Homepage)
 - **~20 MB** Alpine Docker image (single static binary with embedded frontend)
 - **Drop-in YAML config** compatible with Homepage's `services.yaml`, `bookmarks.yaml`, `settings.yaml`, `widgets.yaml`, and `docker.yaml`
-- **Live Theme & Config Studio** (`Ctrl+,`) — 7 built-in presets, custom color pickers, card styles (`minimal`, `glass`, `solid`, `brutalist`), fonts, wallpaper/gradient + blur/dimmer, column & layout controls, live `rustpage.css` editor, and in-browser YAML editor with validation
+- **App Groups & Classic List Layouts** — iOS / Android-style rounded app folders with icon-only squircle tiles, live corner status dots, pure-CSS hover tooltips, and a floating bookmark dock (plus one-click toggle to Classic List)
+- **Live Theme & Config Studio** (`Ctrl+,`) — 8 built-in presets, custom color pickers, card styles (`minimal`, `glass`, `solid`, `brutalist`), fonts, wallpaper/gradient + blur/dimmer, column & layout controls, live `rustpage.css` editor, and in-browser YAML editor with validation
 - **Live System Stats** — CPU %, RAM, Swap, Disk mounts, CPU temperature (`/sys/class/thermal`), Load avg, Uptime, and Clock
 - **Background Health Monitoring** — HTTP/HTTPS `siteMonitor` checks (including self-signed local TLS) with latency + Docker container health via `docker-socket-proxy`
 - **Command Palette** (`Ctrl+K` or `/`) — instant search across services & bookmarks + web search (`!g`, `!gh`, `!yt`, `!w`)

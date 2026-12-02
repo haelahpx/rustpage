@@ -77,6 +77,8 @@ pub struct ThemeConfig {
     pub text_color: String,
     pub muted_color: String,
     pub card_style: String,      // minimal | glass | solid | brutalist
+    pub layout_mode: String,     // apps | list
+    pub show_app_labels: bool,   // show service names under icons in apps mode
     pub font_family: String,     // Inter | JetBrains Mono | Space Grotesk | Plus Jakarta Sans | system
     pub border_radius: u16,      // px
     pub max_width: u16,          // px (0 = full)
@@ -112,6 +114,8 @@ impl Default for ThemeConfig {
             text_color: "#e6edf3".into(),
             muted_color: "#7d8590".into(),
             card_style: "minimal".into(),
+            layout_mode: "apps".into(),
+            show_app_labels: false,
             font_family: "Inter".into(),
             border_radius: 10,
             max_width: 1120,
