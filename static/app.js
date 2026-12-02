@@ -78,21 +78,101 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.add("hidden"), 2400);
 }
 
-function resolveIcon(icon) {
-  if (!icon) return null;
-  if (icon.startsWith("http://") || icon.startsWith("https://") || icon.startsWith("/")) {
-    return icon;
+function isPublicHost(href) {
+  try {
+    const h = new URL(href).hostname;
+    if (!h || h === "localhost" || h.endsWith(".local") || h.endsWith(".ts.net")) return null;
+    if (/^(\d{1,3}\.){3}\d{1,3}$/.test(h) || h.includes(":")) return null;
+    return h;
+  } catch {
+    return null;
   }
-  if (icon.startsWith("mdi-")) {
-    const name = icon.slice(4);
-    return `https://api.iconify.design/mdi/${encodeURIComponent(name)}.svg?color=%2394a3b8`;
-  }
-  if (icon.endsWith(".svg")) {
-    return `https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/svg/${icon}`;
-  }
-  const clean = icon.endsWith(".png") ? icon : `${icon}.png`;
-  return `https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/${clean}`;
 }
+
+function faviconForUrl(href) {
+  const host = isPublicHost(href);
+  return host ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64` : null;
+}
+
+function isEmoji(str) {
+  return str && str.length <= 6 && !str.includes(".") && !str.includes("/") && !str.startsWith("mdi-") && !str.startsWith("si-") && /[^\x00-\x7F]/.test(str);
+}
+
+function resolveIcon(icon, href = "") {
+  if (!icon) {
+    const fav = faviconForUrl(href);
+    return fav ? { type: "img", url: fav, fallbackFav: null } : null;
+  }
+  const s = icon.trim();
+  if (isEmoji(s)) return { type: "emoji", text: s };
+  const fav = faviconForUrl(href);
+  if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("/")) {
+    return { type: "img", url: s, fallbackFav: fav };
+  }
+  if (s.startsWith("mdi-")) {
+    const name = s.slice(4);
+    return { type: "img", url: `https://api.iconify.design/mdi/${encodeURIComponent(name)}.svg?color=%2394a3b8`, fallbackFav: fav };
+  }
+  if (s.startsWith("si-")) {
+    const name = s.slice(3);
+    return { type: "img", url: `https://api.iconify.design/simple-icons/${encodeURIComponent(name)}.svg?color=%2394a3b8`, fallbackFav: fav };
+  }
+  if (s.endsWith(".svg")) {
+    return { type: "img", url: `https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/svg/${s}`, fallbackFav: fav };
+  }
+  const clean = s.endsWith(".png") ? s : `${s}.png`;
+  return { type: "img", url: `https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/${clean}`, fallbackFav: fav };
+}
+
+function emojiToSvgDataUrl(emoji) {
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text y="50%" x="50%" dominant-baseline="central" text-anchor="middle" font-size="48">${emoji}</text></svg>`)}`;
+}
+
+function makeBuiltInSvg(bg, accent) {
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="${bg}"/><rect x="2" y="2" width="60" height="60" rx="14" stroke="${accent}" stroke-opacity="0.4" stroke-width="2"/><rect x="14" y="14" width="15" height="15" rx="4" fill="${accent}"/><rect x="35" y="14" width="15" height="15" rx="4" fill="${accent}" fill-opacity="0.45"/><rect x="14" y="35" width="15" height="15" rx="4" fill="${accent}" fill-opacity="0.45"/><path d="M42.5 34.5L36.5 43.5H42L40.5 50.5L48.5 41H43L44.5 34.5H42.5Z" fill="${accent}"/></svg>`)}`;
+}
+
+function updateBrandAndFavicon(t) {
+  const brandEl = $("#brand-icon");
+  const favLink = $("#favicon-link");
+  const themeMeta = $("#theme-color-meta");
+  if (themeMeta) themeMeta.content = t.bg_color;
+
+  brandEl.classList.toggle("hidden", !t.show_brand_icon);
+  const custom = (t.site_icon || "").trim();
+  const builtIn = makeBuiltInSvg(t.surface_color, t.accent_color);
+
+  if (!custom) {
+    brandEl.innerHTML = `<img src="${builtIn}" alt="" />`;
+    favLink.type = "image/svg+xml";
+    favLink.href = builtIn;
+    return;
+  }
+
+  const resolved = resolveIcon(custom);
+  if (resolved?.type === "emoji") {
+    brandEl.textContent = resolved.text;
+    favLink.type = "image/svg+xml";
+    favLink.href = emojiToSvgDataUrl(resolved.text);
+  } else if (resolved?.type === "img") {
+    brandEl.innerHTML = `<img src="${esc(resolved.url)}" alt="" onerror="this.src='${builtIn}'" />`;
+    favLink.removeAttribute("type");
+    favLink.href = resolved.url;
+  }
+}
+
+window.__imgErr = function(img, fallbackFav, initials) {
+  if (fallbackFav && !img.dataset.triedFav) {
+    img.dataset.triedFav = "1";
+    img.src = fallbackFav;
+    return;
+  }
+  const p = img.parentElement;
+  if (p) {
+    p.classList.add("fallback");
+    p.textContent = initials;
+  }
+};
 
 function applyTheme(t) {
   const root = document.documentElement;
@@ -138,7 +218,9 @@ function applyTheme(t) {
   $("#search-trigger").style.display = t.show_search ? "" : "none";
   $("#bookmarks-root").classList.toggle("hidden", !t.show_bookmarks);
 
+  updateBrandAndFavicon(t);
   renderServices();
+  renderBookmarks();
   if (state.stats) renderStats();
   updateClock();
 }
@@ -248,11 +330,15 @@ function renderServices() {
   const target = state.config.settings?.target || "_blank";
   const html = state.config.services.map((g) => {
     const cards = g.services.map((svc) => {
-      const iconUrl = resolveIcon(svc.icon);
+      const iconInfo = resolveIcon(svc.icon, svc.href);
       const initials = esc(svc.name.slice(0, 2).toUpperCase());
-      const iconHtml = iconUrl
-        ? `<div class="svc-icon"><img src="${esc(iconUrl)}" alt="" loading="lazy" onerror="this.parentElement.classList.add('fallback');this.parentElement.textContent='${initials}'" /></div>`
-        : `<div class="svc-icon fallback">${initials}</div>`;
+      let iconHtml = `<div class="svc-icon fallback">${initials}</div>`;
+      if (iconInfo?.type === "emoji") {
+        iconHtml = `<div class="svc-icon emoji">${esc(iconInfo.text)}</div>`;
+      } else if (iconInfo?.type === "img") {
+        const fb = iconInfo.fallbackFav ? esc(iconInfo.fallbackFav) : "";
+        iconHtml = `<div class="svc-icon"><img src="${esc(iconInfo.url)}" alt="" loading="lazy" onerror="__imgErr(this,'${fb}','${initials}')" /></div>`;
+      }
       return `
         <a class="service-card" href="${esc(svc.href)}" target="${esc(target)}" rel="noopener noreferrer" data-id="${esc(svc.id)}">
           ${iconHtml}
@@ -278,12 +364,22 @@ function renderBookmarks() {
   if (!state.config) return;
   const target = state.config.settings?.target || "_blank";
   const html = state.config.bookmarks.map((g) => {
-    const items = g.items.map((b) => `
+    const items = g.items.map((b) => {
+      const iconInfo = resolveIcon(b.icon, b.href);
+      let badge = b.abbr ? `<span class="bm-abbr">${esc(b.abbr)}</span>` : "";
+      if (state.theme?.show_icons && iconInfo?.type === "emoji") {
+        badge = `<span>${esc(iconInfo.text)}</span>`;
+      } else if (state.theme?.show_icons && iconInfo?.type === "img") {
+        const abbrText = esc(b.abbr || b.name.slice(0, 2).toUpperCase());
+        badge = `<img class="bm-icon" src="${esc(iconInfo.url)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=bm-abbr>${abbrText}</span>'" />`;
+      }
+      return `
       <a class="bookmark-card" href="${esc(b.href)}" target="${esc(target)}" rel="noopener noreferrer">
-        ${b.abbr ? `<span class="bm-abbr">${esc(b.abbr)}</span>` : ""}
+        ${badge}
         <span>${esc(b.name)}</span>
       </a>
-    `).join("");
+    `;
+    }).join("");
     return `
       <div>
         <div class="group-title"><span>${esc(g.name)}</span></div>
@@ -440,7 +536,6 @@ async function loadAll(notify = false) {
 
   document.title = cfg.settings.title || "Homelab";
   $("#site-title").textContent = cfg.settings.title || "Homelab";
-  if (cfg.settings.favicon) $("#favicon-link").href = cfg.settings.favicon;
 
   $("#user-custom-css").textContent = cfg.custom_css || "";
   $("#css-editor").value = cfg.custom_css || "";
@@ -558,7 +653,7 @@ function bindEvents() {
       density: "normal", status_style: "dot", bg_blur: 0, bg_dim: 65,
       show_stats: true, show_swap: true, show_temp: true, show_disks: true,
       show_clock: true, clock_24h: true, show_search: true, show_bookmarks: true,
-      show_descriptions: true, show_icons: true, search_engine: "duckduckgo",
+      show_descriptions: true, show_icons: true, show_brand_icon: true, site_icon: "", search_engine: "duckduckgo",
     };
     syncDrawerControls();
     applyTheme(state.theme);

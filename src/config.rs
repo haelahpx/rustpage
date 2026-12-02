@@ -96,6 +96,8 @@ pub struct ThemeConfig {
     pub show_bookmarks: bool,
     pub show_descriptions: bool,
     pub show_icons: bool,
+    pub show_brand_icon: bool,
+    pub site_icon: String,       // empty = built-in SVG, or URL / emoji / mdi-* / si-*
     pub search_engine: String,   // duckduckgo | google | kagi | bing
 }
 
@@ -129,6 +131,8 @@ impl Default for ThemeConfig {
             show_bookmarks: true,
             show_descriptions: true,
             show_icons: true,
+            show_brand_icon: true,
+            site_icon: String::new(),
             search_engine: "duckduckgo".into(),
         }
     }

@@ -61,10 +61,28 @@ html, body {
 
 .brand {
   display: flex;
-  align-items: baseline;
-  gap: 14px;
+  align-items: center;
+  gap: 11px;
   flex-wrap: wrap;
 }
+
+.brand-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  font-size: 1.15rem;
+}
+.brand-icon img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 7px;
+}
+.brand-icon.hidden { display: none; }
 
 .brand h1 {
   font-size: 1.28rem;
@@ -282,6 +300,10 @@ body[data-density="spacious"] { --card-pad-y: 15px; --card-pad-x: 16px; }
   height: 24px;
   object-fit: contain;
 }
+.svc-icon.emoji {
+  font-size: 1.25rem;
+  line-height: 1;
+}
 .svc-icon.fallback {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent);
@@ -377,6 +399,13 @@ body.hide-desc .svc-desc { display: none; }
   border-radius: 6px;
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent);
+}
+.bm-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  border-radius: 4px;
+  flex-shrink: 0;
 }
 
 /* Command Palette */

@@ -23,6 +23,7 @@ use tokio::sync::RwLock;
 const INDEX_HTML: &str = include_str!("../static/index.html");
 const APP_CSS: &str = include_str!("../static/app.css");
 const APP_JS: &str = include_str!("../static/app.js");
+const FAVICON_SVG: &str = include_str!("../static/favicon.svg");
 
 const ALLOWED_RAW_FILES: &[&str] = &[
     "services.yaml",
@@ -64,6 +65,36 @@ async fn serve_js() -> impl IntoResponse {
             ),
         ],
         APP_JS,
+    )
+}
+
+async fn serve_favicon() -> impl IntoResponse {
+    (
+        [
+            (header::CONTENT_TYPE, "image/svg+xml"),
+            (header::CACHE_CONTROL, "public, max-age=86400"),
+        ],
+        FAVICON_SVG,
+    )
+}
+
+async fn serve_manifest(State(state): State<AppState>) -> impl IntoResponse {
+    let settings = config::load_settings(&state.config_dir);
+    let theme = config::load_theme(&state.config_dir);
+    let manifest = serde_json::json!({
+        "name": settings.title,
+        "short_name": settings.title,
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": theme.bg_color,
+        "theme_color": theme.bg_color,
+        "icons": [
+            { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+        ]
+    });
+    (
+        [(header::CONTENT_TYPE, "application/manifest+json")],
+        manifest.to_string(),
     )
 }
 
@@ -192,6 +223,9 @@ fn main() {
 
         let app = Router::new()
             .route("/", get(index))
+            .route("/favicon.svg", get(serve_favicon))
+            .route("/favicon.ico", get(serve_favicon))
+            .route("/manifest.json", get(serve_manifest))
             .route("/assets/app.css", get(serve_css))
             .route("/assets/app.js", get(serve_js))
             .route("/health", get(health))

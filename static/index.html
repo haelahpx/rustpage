@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Homelab</title>
-  <link id="favicon-link" rel="icon" href="" />
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta id="theme-color-meta" name="theme-color" content="#0e1116" />
   <link id="font-link" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="/assets/app.css" />
   <style id="user-custom-css"></style>
@@ -16,6 +19,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
+        <div id="brand-icon" class="brand-icon" aria-hidden="true"></div>
         <h1 id="site-title">Homelab</h1>
         <span id="clock" class="clock"></span>
       </div>
@@ -114,6 +118,11 @@
         </div>
 
         <div class="field-group">
+          <label class="group-label">Site Web Icon / Logo (URL, emoji, mdi-*, si-*)</label>
+          <input type="text" data-key="site_icon" class="input-ctrl" placeholder="Blank = built-in SVG, or 🚀 / si-rust / https://..." />
+        </div>
+
+        <div class="field-group">
           <label class="group-label">Background Image URL or CSS Gradient</label>
           <input type="text" data-key="bg_image" class="input-ctrl" placeholder="https://... or radial-gradient(...)" />
         </div>
@@ -192,6 +201,7 @@
             <label class="toggle-item"><input type="checkbox" data-key="show_bookmarks" /><span>Bookmarks</span></label>
             <label class="toggle-item"><input type="checkbox" data-key="show_descriptions" /><span>Descriptions</span></label>
             <label class="toggle-item"><input type="checkbox" data-key="show_icons" /><span>Service Icons</span></label>
+            <label class="toggle-item"><input type="checkbox" data-key="show_brand_icon" /><span>Header Icon</span></label>
           </div>
         </div>
       </div>
