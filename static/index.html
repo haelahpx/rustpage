@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homelab</title>
+  <link id="favicon-link" rel="icon" href="" />
+  <link id="font-link" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="/assets/app.css" />
+  <style id="user-custom-css"></style>
+</head>
+<body>
+  <div id="bg-layer"></div>
+  <div id="bg-overlay"></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 id="site-title">Homelab</h1>
+        <span id="clock" class="clock"></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="search-trigger" class="search-trigger" title="Search (Ctrl+K or /)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Search services or web…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <button id="reload-btn" class="icon-btn" title="Reload config">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button id="customize-btn" class="icon-btn accent-btn" title="Theme & Layout Studio (Ctrl+,)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          <span>Customize</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="stats-bar" class="stats-bar" aria-label="System stats"></section>
+
+    <main id="services-root" class="services-grid"></main>
+
+    <section id="bookmarks-root" class="bookmarks-section"></section>
+  </div>
+
+  <!-- Command Palette -->
+  <div id="palette-backdrop" class="modal-backdrop hidden">
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="palette-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="palette-input" type="text" placeholder="Jump to service, bookmark, or type to search web (!g !gh !yt)..." autocomplete="off" />
+        <kbd>Esc</kbd>
+      </div>
+      <div id="palette-results" class="palette-results"></div>
+    </div>
+  </div>
+
+  <!-- Theme Studio Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="studio-drawer" class="drawer hidden" aria-label="Theme Studio">
+    <div class="drawer-header">
+      <div>
+        <h2>Theme &amp; Config Studio</h2>
+        <p class="drawer-sub">Live preview • Saved to <code>/app/config</code></p>
+      </div>
+      <button id="drawer-close" class="icon-btn" title="Close">&times;</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="theme">Theme</button>
+      <button class="tab-btn" data-tab="layout">Layout</button>
+      <button class="tab-btn" data-tab="css">Custom CSS</button>
+      <button class="tab-btn" data-tab="yaml">YAML Config</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- THEME TAB -->
+      <div class="tab-panel active" data-panel="theme">
+        <div class="field-group">
+          <label class="group-label">Presets</label>
+          <div id="preset-grid" class="preset-grid"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="group-label">Colors</label>
+          <div class="color-grid">
+            <label class="color-item"><span>Background</span><input type="color" data-key="bg_color" /></label>
+            <label class="color-item"><span>Card Surface</span><input type="color" data-key="surface_color" /></label>
+            <label class="color-item"><span>Border</span><input type="color" data-key="border_color" /></label>
+            <label class="color-item"><span>Accent</span><input type="color" data-key="accent_color" /></label>
+            <label class="color-item"><span>Text</span><input type="color" data-key="text_color" /></label>
+            <label class="color-item"><span>Muted Text</span><input type="color" data-key="muted_color" /></label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="group-label">Card Style</label>
+          <select data-key="card_style" class="input-ctrl">
+            <option value="minimal">Minimal (Flat hairline)</option>
+            <option value="glass">Glassmorphism (Blur)</option>
+            <option value="solid">Solid Elevated</option>
+            <option value="brutalist">Brutalist (Sharp shadow)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="group-label">Font Family</label>
+          <select data-key="font_family" class="input-ctrl">
+            <option value="Inter">Inter</option>
+            <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+            <option value="Space Grotesk">Space Grotesk</option>
+            <option value="JetBrains Mono">JetBrains Mono</option>
+            <option value="system">System UI (Offline)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="group-label">Background Image URL or CSS Gradient</label>
+          <input type="text" data-key="bg_image" class="input-ctrl" placeholder="https://... or radial-gradient(...)" />
+        </div>
+
+        <div class="field-row">
+          <label class="slider-item">
+            <span>BG Blur <strong data-val="bg_blur">0px</strong></span>
+            <input type="range" min="0" max="24" step="1" data-key="bg_blur" />
+          </label>
+          <label class="slider-item">
+            <span>BG Dim <strong data-val="bg_dim">65%</strong></span>
+            <input type="range" min="0" max="95" step="5" data-key="bg_dim" />
+          </label>
+        </div>
+      </div>
+
+      <!-- LAYOUT TAB -->
+      <div class="tab-panel" data-panel="layout">
+        <div class="field-row">
+          <label class="slider-item">
+            <span>Columns <strong data-val="columns">4</strong></span>
+            <input type="range" min="1" max="6" step="1" data-key="columns" />
+          </label>
+          <label class="slider-item">
+            <span>Radius <strong data-val="border_radius">10px</strong></span>
+            <input type="range" min="0" max="24" step="1" data-key="border_radius" />
+          </label>
+        </div>
+
+        <div class="field-group">
+          <label class="slider-item">
+            <span>Max Width <strong data-val="max_width">1120px</strong></span>
+            <input type="range" min="760" max="1800" step="40" data-key="max_width" />
+          </label>
+        </div>
+
+        <div class="field-group">
+          <label class="group-label">Card Density</label>
+          <select data-key="density" class="input-ctrl">
+            <option value="compact">Compact</option>
+            <option value="normal">Normal</option>
+            <option value="spacious">Spacious</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="group-label">Status Indicator</label>
+          <select data-key="status_style" class="input-ctrl">
+            <option value="dot">Dot only</option>
+            <option value="latency">Dot + Latency (ms)</option>
+            <option value="pill">Status Pill (UP / DOWN)</option>
+            <option value="hidden">Hidden</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="group-label">Web Search Engine</label>
+          <select data-key="search_engine" class="input-ctrl">
+            <option value="duckduckgo">DuckDuckGo</option>
+            <option value="google">Google</option>
+            <option value="kagi">Kagi</option>
+            <option value="bing">Bing</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="group-label">Visibility</label>
+          <div class="toggle-grid">
+            <label class="toggle-item"><input type="checkbox" data-key="show_stats" /><span>System Stats</span></label>
+            <label class="toggle-item"><input type="checkbox" data-key="show_swap" /><span>Swap Bar</span></label>
+            <label class="toggle-item"><input type="checkbox" data-key="show_temp" /><span>CPU Temp</span></label>
+            <label class="toggle-item"><input type="checkbox" data-key="show_disks" /><span>Disk Usage</span></label>
+            <label class="toggle-item"><input type="checkbox" data-key="show_clock" /><span>Clock</span></label>
+            <label class="toggle-item"><input type="checkbox" data-key="clock_24h" /><span>24-Hour Clock</span></label>
+            <label class="toggle-item"><input type="checkbox" data-key="show_search" /><span>Search Bar</span></label>
+            <label class="toggle-item"><input type="checkbox" data-key="show_bookmarks" /><span>Bookmarks</span></label>
+            <label class="toggle-item"><input type="checkbox" data-key="show_descriptions" /><span>Descriptions</span></label>
+            <label class="toggle-item"><input type="checkbox" data-key="show_icons" /><span>Service Icons</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOM CSS TAB -->
+      <div class="tab-panel" data-panel="css">
+        <p class="helper-note">Changes preview live immediately. Saved to <code>/app/config/rustpage.css</code>.</p>
+        <textarea id="css-editor" class="code-editor" spellcheck="false" placeholder="/* Your custom CSS here */"></textarea>
+        <div class="panel-actions">
+          <button id="save-css-btn" class="btn-primary">Save rustpage.css</button>
+        </div>
+      </div>
+
+      <!-- YAML CONFIG TAB -->
+      <div class="tab-panel" data-panel="yaml">
+        <div class="yaml-bar">
+          <select id="yaml-file-select" class="input-ctrl">
+            <option value="services.yaml">services.yaml</option>
+            <option value="bookmarks.yaml">bookmarks.yaml</option>
+            <option value="settings.yaml">settings.yaml</option>
+            <option value="widgets.yaml">widgets.yaml</option>
+          </select>
+          <button id="save-yaml-btn" class="btn-primary">Save &amp; Reload</button>
+        </div>
+        <textarea id="yaml-editor" class="code-editor" spellcheck="false"></textarea>
+        <div id="yaml-msg" class="yaml-msg"></div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <button id="reset-theme-btn" class="btn-secondary">Reset Defaults</button>
+      <button id="save-theme-btn" class="btn-primary">Save Theme</button>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
