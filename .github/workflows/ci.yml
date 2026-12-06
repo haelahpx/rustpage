@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-check:
+    name: Build & Verify (Linux)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify frontend JS & PWA assets
+        run: |
+          node --check static/app.js
+          node --check static/sw.js
+          node --check docs/demo.js
+          for f in static/favicon.svg static/icon-192.png static/icon-512.png static/icon-maskable-192.png static/icon-maskable-512.png static/apple-touch-icon.png docs/index.html; do
+            test -s "$f" || { echo "Missing or empty asset: $f"; exit 1; }
+          done
+
+      - name: Run cargo check
+        run: cargo check --locked || cargo check
+
+      - name: Build optimized release binary
+        run: cargo build --release
+
+      - name: Build Docker image
+        run: docker build -t rustpage:ci .
+
+      - name: Package release archive
+        run: |
+          mkdir -p dist/rustpage
+          cp target/release/rustpage dist/rustpage/
+          cp README.md LICENSE Dockerfile dist/rustpage/
+          tar -czf rustpage-linux-x86_64.tar.gz -C dist rustpage
+          ls -lh target/release/rustpage rustpage-linux-x86_64.tar.gz
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustpage-linux-x86_64
+          path: rustpage-linux-x86_64.tar.gz
+
+      - name: Publish GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: rustpage-linux-x86_64.tar.gz
+          generate_release_notes: true

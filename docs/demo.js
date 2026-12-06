@@ -32,7 +32,7 @@ const PRESETS = [
     cardStyle: "minimal", tone: "dark", bgImage: ""
   },
   {
-    id: "catppuccin", name: "Catppuccin Mocha",
+    id: "catppuccin", name: "Catppuccin",
     bg: "#11111b", surface: "#1e1e2e", border: "#313244",
     accent: "#cba6f7", text: "#cdd6f4", muted: "#9399b2",
     cardStyle: "solid", tone: "dark", bgImage: ""
@@ -91,7 +91,7 @@ const DEMO_GROUPS = [
       { name: "Uptime Kuma", desc: "Status alerts", icon: "uptime-kuma.svg", ms: 4 },
       { name: "Grafana", desc: "Metrics & charts", icon: "grafana.svg", ms: 9 },
       { name: "Prometheus", desc: "Time-series DB", icon: "prometheus.svg", ms: 5 },
-      { name: "ntfy", desc: "Push notifications", icon: "ntfy.svg", ms: 3 },
+      { name: "ntfy", desc: "Push alerts", icon: "ntfy.svg", ms: 3 },
       { name: "Beszel", desc: "Server hub", icon: "beszel.svg", ms: 6 },
       { name: "Dozzle", desc: "Container logs", icon: "dozzle.svg", ms: 4 }
     ]
@@ -107,60 +107,12 @@ const DEMO_BOOKMARKS = [
   { name: "Selfh.st", abbr: "SH" }
 ];
 
-const CODE_SNIPPETS = {
-  compose: `services:
-  rustpage:
-    build: .
-    image: rustpage:local
-    container_name: rustpage
-    restart: unless-stopped
-    user: "1000:1000"
-    mem_limit: 48m
-    environment:
-      - CONFIG_DIR=/app/config
-      - PORT=3000
-      - TZ=UTC
-    ports:
-      - "3000:3000"
-    volumes:
-      - ./config:/app/config
-      - /sys:/sys:ro`,
-  services: `- Media:
-    - Jellyfin:
-        icon: jellyfin.svg
-        href: https://jellyfin.example.lan
-        description: Media streaming server
-        siteMonitor: http://jellyfin:8096/health
-
-- System:
-    - Uptime Kuma:
-        icon: uptime-kuma.svg
-        href: https://status.example.lan
-        description: Service monitoring
-        server: local-docker
-        container: uptime-kuma`,
-  bookmarks: `- Quick Links:
-    - GitHub:
-        - abbr: GH
-          href: https://github.com
-    - Cloudflare:
-        - abbr: CF
-          href: https://dash.cloudflare.com
-    - Tailscale:
-        - abbr: TS
-          href: https://login.tailscale.com`,
-  cli: `git clone https://github.com/haelahpx/rustpage.git
-cd rustpage
-mkdir -p config
-docker compose up -d --build
-# Open http://localhost:3000`
-};
-
 const ICON_CDN = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/svg/";
 
 let currentPreset = PRESETS[0];
 let currentLayout = "apps";
-let currentCodeKey = "compose";
+let currentMode = "apps";
+let activeInstallPanel = "inst-compose";
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -178,6 +130,16 @@ function makeBrandSvg(surface, accent) {
   )}`;
 }
 
+function updateWindowTitle() {
+  const modeNames = {
+    apps: "App Groups",
+    list: "Classic List",
+    mobile: "Mobile PWA",
+    palette: "Command Palette"
+  };
+  $("#shot-title").textContent = `Rustpage — ${modeNames[currentMode]} (${currentPreset.name})`;
+}
+
 function showPreviewToast(msg) {
   const el = $("#rp-toast");
   el.textContent = msg;
@@ -189,24 +151,23 @@ function showPreviewToast(msg) {
 function applyPreviewPreset(p) {
   currentPreset = p;
   const canvas = $("#rp-preview");
-  canvas.style.setProperty("--bg", p.bg);
-  canvas.style.setProperty("--surface", p.surface);
-  canvas.style.setProperty("--border", p.border);
-  canvas.style.setProperty("--accent", p.accent);
-  canvas.style.setProperty("--text", p.text);
-  canvas.style.setProperty("--muted", p.muted);
+  canvas.style.setProperty("--rp-bg", p.bg);
+  canvas.style.setProperty("--rp-surface", p.surface);
+  canvas.style.setProperty("--rp-border", p.border);
+  canvas.style.setProperty("--rp-accent", p.accent);
+  canvas.style.setProperty("--rp-text", p.text);
+  canvas.style.setProperty("--rp-muted", p.muted);
   canvas.dataset.cardStyle = p.cardStyle;
   canvas.dataset.tone = p.tone;
 
   $("#rp-bg").style.backgroundImage = p.bgImage || "none";
   $("#rp-brand-icon").innerHTML = `<img src="${makeBrandSvg(p.surface, p.accent)}" alt="" />`;
-
   $$(".preset-pill").forEach((btn) => btn.classList.toggle("active", btn.dataset.id === p.id));
+  updateWindowTitle();
 }
 
 function renderPreviewPresets() {
-  const wrap = $("#demo-presets");
-  wrap.innerHTML = PRESETS.map((p) => `
+  $("#demo-presets").innerHTML = PRESETS.map((p) => `
     <button class="preset-pill ${p.id === currentPreset.id ? "active" : ""}" data-id="${p.id}" type="button">
       <span class="pill-swatch" style="background:linear-gradient(135deg,${p.bg} 50%,${p.accent} 50%)"></span>
       <span>${p.name}</span>
@@ -253,19 +214,19 @@ function renderPreviewServices() {
         <div class="rp-app-folder">
           <div class="rp-app-grid">
             ${g.services.map((s) => `
-              <div class="rp-app-tile" data-svc="${s.name}" data-desc="${s.desc}" title="${s.name} — ${s.desc} (${s.ms}ms)">
+              <div class="rp-app-tile" data-svc="${esc(s.name)}" data-desc="${esc(s.desc)}" title="${esc(s.name)} — ${esc(s.desc)} (${s.ms}ms)">
                 <div class="rp-squircle">
-                  <img src="${ICON_CDN}${s.icon}" alt="${s.name}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${s.name.slice(0,2).toUpperCase()}'))" />
+                  <img src="${ICON_CDN}${s.icon}" alt="${esc(s.name)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(s.name.slice(0,2).toUpperCase())}'))" />
                   <span class="rp-dot"></span>
                 </div>
-                <span class="rp-app-label">${s.name}</span>
+                <span class="rp-app-label">${esc(s.name)}</span>
               </div>
             `).join("")}
           </div>
         </div>
         <div class="rp-folder-meta">
           <span class="rp-folder-dot"></span>
-          <span>${g.name}</span>
+          <span>${esc(g.name)}</span>
           <span class="rp-folder-count">${g.services.length}</span>
         </div>
       </div>
@@ -273,15 +234,15 @@ function renderPreviewServices() {
   } else {
     root.innerHTML = DEMO_GROUPS.map((g) => `
       <div class="rp-list-col">
-        <div class="rp-list-title"><span>${g.name}</span><span>${g.services.length}</span></div>
+        <div class="rp-list-title"><span>${esc(g.name)}</span><span>${g.services.length}</span></div>
         ${g.services.slice(0, 4).map((s) => `
-          <div class="rp-list-card" data-svc="${s.name}" data-desc="${s.desc}">
+          <div class="rp-list-card" data-svc="${esc(s.name)}" data-desc="${esc(s.desc)}">
             <div class="rp-list-ico">
-              <img src="${ICON_CDN}${s.icon}" alt="${s.name}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${s.name.slice(0,2).toUpperCase()}'))" />
+              <img src="${ICON_CDN}${s.icon}" alt="${esc(s.name)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(s.name.slice(0,2).toUpperCase())}'))" />
             </div>
             <div class="rp-list-meta">
-              <div class="rp-list-name">${s.name}</div>
-              <div class="rp-list-desc">${s.desc}</div>
+              <div class="rp-list-name">${esc(s.name)}</div>
+              <div class="rp-list-desc">${esc(s.desc)}</div>
             </div>
             <span class="rp-list-lat">${s.ms}ms<span class="rp-list-dot"></span></span>
           </div>
@@ -292,7 +253,7 @@ function renderPreviewServices() {
 
   $$("[data-svc]").forEach((el) => {
     el.addEventListener("click", () => {
-      showPreviewToast(`Demo: would open ${el.dataset.svc} (${el.dataset.desc})`);
+      showPreviewToast(`Demo: ${el.dataset.svc} — ${el.dataset.desc}`);
     });
   });
 }
@@ -301,7 +262,7 @@ function renderPreviewBookmarks() {
   $("#rp-bookmarks").innerHTML = `
     <div class="rp-dock">
       ${DEMO_BOOKMARKS.map((b) => `
-        <div class="rp-dock-item" title="${b.name}" data-bm="${b.name}">${b.abbr}</div>
+        <div class="rp-dock-item" title="${esc(b.name)}" data-bm="${esc(b.name)}">${esc(b.abbr)}</div>
       `).join("")}
     </div>
     <div class="rp-dock-label">Quick Links</div>
@@ -318,7 +279,6 @@ function updateClock() {
   $("#rp-clock").textContent = fmt.format(new Date());
 }
 
-/* Preview Command Palette */
 function openPalette() {
   $("#rp-palette-backdrop").classList.remove("hidden");
   const inp = $("#rp-palette-input");
@@ -329,6 +289,9 @@ function openPalette() {
 
 function closePalette() {
   $("#rp-palette-backdrop").classList.add("hidden");
+  if (currentMode === "palette") {
+    setViewMode(currentLayout);
+  }
 }
 
 function renderPalette(q) {
@@ -368,48 +331,60 @@ function renderPalette(q) {
   });
 }
 
-/* Quick Start Code Tabs */
-function setCodeTab(key) {
-  currentCodeKey = key;
-  $("#code-display").textContent = CODE_SNIPPETS[key];
-  $$(".code-tab").forEach((b) => b.classList.toggle("active", b.dataset.code === key));
+function setViewMode(mode) {
+  currentMode = mode;
+  $$("#view-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+  const stage = $("#preview-stage");
+
+  if (mode === "apps") {
+    currentLayout = "apps";
+    stage.classList.remove("viewport-mobile");
+    $("#rp-palette-backdrop").classList.add("hidden");
+    renderPreviewServices();
+  } else if (mode === "list") {
+    currentLayout = "list";
+    stage.classList.remove("viewport-mobile");
+    $("#rp-palette-backdrop").classList.add("hidden");
+    renderPreviewServices();
+  } else if (mode === "mobile") {
+    currentLayout = "apps";
+    stage.classList.add("viewport-mobile");
+    $("#rp-palette-backdrop").classList.add("hidden");
+    renderPreviewServices();
+  } else if (mode === "palette") {
+    stage.classList.remove("viewport-mobile");
+    openPalette();
+  }
+  updateWindowTitle();
 }
 
+window.copyText = function(id, btn) {
+  const txt = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const old = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  });
+};
+
 function bindEvents() {
-  $$("[data-layout]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      currentLayout = btn.dataset.layout;
-      $$("[data-layout]").forEach((b) => b.classList.toggle("active", b.dataset.layout === currentLayout));
-      renderPreviewServices();
-    });
+  $$("#view-tabs button").forEach((btn) => {
+    btn.addEventListener("click", () => setViewMode(btn.dataset.mode));
   });
 
   $("#rp-layout-btn").addEventListener("click", () => {
-    currentLayout = currentLayout === "apps" ? "list" : "apps";
-    $$("[data-layout]").forEach((b) => b.classList.toggle("active", b.dataset.layout === currentLayout));
-    renderPreviewServices();
-    showPreviewToast(currentLayout === "apps" ? "App Groups layout" : "Classic List layout");
+    setViewMode(currentLayout === "apps" ? "list" : "apps");
   });
 
   $("#rp-install-demo").addEventListener("click", () => {
-    showPreviewToast("PWA Install triggers native Android prompt or iOS Add to Home Screen guide");
-  });
-
-  $$("[data-viewport]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const vp = btn.dataset.viewport;
-      $$("[data-viewport]").forEach((b) => b.classList.toggle("active", b.dataset.viewport === vp));
-      const stage = $("#preview-stage");
-      stage.classList.toggle("viewport-mobile", vp === "mobile");
-      stage.classList.toggle("viewport-desktop", vp === "desktop");
-    });
+    showPreviewToast("PWA Install opens native Android prompt or iOS Add to Home Screen guide");
   });
 
   $("#demo-labels-toggle").addEventListener("change", (e) => {
     $("#rp-preview").classList.toggle("show-labels", e.target.checked);
   });
 
-  $("#rp-search-btn").addEventListener("click", openPalette);
+  $("#rp-search-btn").addEventListener("click", () => setViewMode("palette"));
   $("#rp-palette-backdrop").addEventListener("click", (e) => {
     if (e.target === $("#rp-palette-backdrop")) closePalette();
   });
@@ -418,24 +393,30 @@ function bindEvents() {
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
-      openPalette();
+      setViewMode("palette");
     } else if (e.key === "Escape") {
       closePalette();
     }
   });
 
-  $$(".code-tab").forEach((btn) => {
-    btn.addEventListener("click", () => setCodeTab(btn.dataset.code));
+  $$("#install-tabs button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      $$("#install-tabs button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      $$(".inst-panel").forEach((p) => { p.style.display = "none"; });
+      activeInstallPanel = btn.dataset.panel;
+      document.getElementById(activeInstallPanel).style.display = "block";
+    });
   });
 
-  $("#copy-code-btn").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(CODE_SNIPPETS[currentCodeKey]);
-      $("#copy-code-btn").textContent = "Copied!";
-      setTimeout(() => { $("#copy-code-btn").textContent = "Copy"; }, 1600);
-    } catch {
-      $("#copy-code-btn").textContent = "Copy failed";
-    }
+  $("#copy-panel-btn").addEventListener("click", () => {
+    const code = document.querySelector(`#${activeInstallPanel} code`);
+    if (!code) return;
+    navigator.clipboard.writeText(code.textContent).then(() => {
+      const btn = $("#copy-panel-btn");
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy"; }, 1600);
+    });
   });
 }
 
@@ -445,7 +426,6 @@ renderPreviewStats();
 renderPreviewServices();
 renderPreviewBookmarks();
 updateClock();
-setCodeTab("compose");
 bindEvents();
 
 setInterval(renderPreviewStats, 3500);
