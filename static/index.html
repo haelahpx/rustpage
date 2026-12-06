@@ -2,10 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Homelab</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta id="apple-title-meta" name="apple-mobile-web-app-title" content="Homelab" />
   <link id="favicon-link" rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.json" />
   <meta id="theme-color-meta" name="theme-color" content="#0e1116" />
   <link id="font-link" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
@@ -28,6 +33,10 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <span>Search services or web…</span>
           <kbd>Ctrl K</kbd>
+        </button>
+        <button id="install-pwa-btn" class="icon-btn hidden" title="Install app on your device" aria-label="Install app">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="install-label">Install</span>
         </button>
         <button id="layout-toggle-btn" class="icon-btn" title="Switch layout (App Groups / Classic List)" aria-label="Switch layout">
           <svg id="layout-toggle-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
@@ -248,6 +257,26 @@
       <button id="save-theme-btn" class="btn-primary">Save Theme</button>
     </div>
   </aside>
+
+  <!-- PWA Install Guide Modal -->
+  <div id="pwa-help-backdrop" class="modal-backdrop hidden">
+    <div class="pwa-modal" role="dialog" aria-modal="true" aria-label="Install Dashboard App">
+      <div class="pwa-modal-header">
+        <div class="pwa-modal-title-wrap">
+          <img src="/icon-192.png" alt="" class="pwa-modal-icon" />
+          <div>
+            <h3 id="pwa-modal-title">Install App</h3>
+            <p class="pwa-modal-sub">Add this dashboard to your home screen</p>
+          </div>
+        </div>
+        <button id="pwa-help-close" class="icon-btn" title="Close" aria-label="Close">&times;</button>
+      </div>
+      <div id="pwa-modal-body" class="pwa-modal-body"></div>
+      <div class="pwa-modal-footer">
+        <button id="pwa-help-ok" class="btn-primary">Got it</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast hidden"></div>
   <script src="/assets/app.js"></script>

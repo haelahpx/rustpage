@@ -10,6 +10,7 @@ An ultra-lightweight, deeply customizable homelab dashboard written in Rust — 
 - **Live System Stats** — CPU %, RAM, Swap, Disk mounts, CPU temperature (`/sys/class/thermal`), Load avg, Uptime, and Clock
 - **Background Health Monitoring** — HTTP/HTTPS `siteMonitor` checks (including self-signed local TLS) with latency + Docker container health via `docker-socket-proxy`
 - **Command Palette** (`Ctrl+K` or `/`) — instant search across services & bookmarks + web search (`!g`, `!gh`, `!yt`, `!w`)
+- **Installable PWA (Android, iOS & Desktop)** — full Web App Manifest, embedded PNG & maskable app icons (`192px`, `512px`, `180px` Apple Touch Icon), Service Worker (`/sw.js`) with offline shell & config caching, safe-area inset support, and a built-in Install button / iOS install guide
 
 ## Quick Start (Docker Compose)
 

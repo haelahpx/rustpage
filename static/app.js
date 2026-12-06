@@ -75,6 +75,7 @@ let state = {
   stats: null,
   palIndex: 0,
   palItems: [],
+  installPrompt: null,
 };
 
 const $ = (s) => document.querySelector(s);
@@ -629,6 +630,9 @@ function updatePalette(q) {
     const nextLabel = currentLayoutMode() === "apps" ? "Classic List" : "App Groups";
     items.push({ title: `Switch Layout to ${nextLabel}`, sub: "Toggle between App Groups and Classic List", tag: "Action", action: toggleLayoutMode });
   }
+  if (!isStandalonePWA() && (!query || "install pwa app download phone home screen".includes(query))) {
+    items.push({ title: "Install App on Device (PWA)", sub: "Add dashboard to your phone or desktop home screen", tag: "App", action: triggerPWAInstall });
+  }
   if (!query || "reload refresh config".includes(query)) {
     items.push({ title: "Reload Dashboard Config", sub: "Re-read YAML files from disk", tag: "Action", action: () => loadAll(true) });
   }
@@ -760,6 +764,8 @@ async function loadAll(notify = false) {
 
   document.title = cfg.settings.title || "Homelab";
   $("#site-title").textContent = cfg.settings.title || "Homelab";
+  const appleTitle = $("#apple-title-meta");
+  if (appleTitle) appleTitle.content = cfg.settings.title || "Homelab";
 
   $("#user-custom-css").textContent = cfg.custom_css || "";
   $("#css-editor").value = cfg.custom_css || "";
@@ -794,6 +800,11 @@ function bindEvents() {
     else if (e.key === "Enter") { e.preventDefault(); runPaletteItem(state.palIndex); }
     else if (e.key === "Escape") { closePalette(); }
   });
+
+  $("#install-pwa-btn").addEventListener("click", triggerPWAInstall);
+  $("#pwa-help-close").addEventListener("click", closePWAHelp);
+  $("#pwa-help-ok").addEventListener("click", closePWAHelp);
+  $("#pwa-help-backdrop").addEventListener("click", (e) => { if (e.target === $("#pwa-help-backdrop")) closePWAHelp(); });
 
   $("#layout-toggle-btn").addEventListener("click", toggleLayoutMode);
   $("#reload-btn").addEventListener("click", () => loadAll(true));
@@ -890,13 +901,112 @@ function bindEvents() {
     } else if (e.key === "Escape") {
       closePalette();
       closeDrawer();
+      closePWAHelp();
     }
   });
+}
+
+/* PWA Registration & Install Flow */
+function isStandalonePWA() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function isIOSDevice() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function syncInstallButton() {
+  const btn = $("#install-pwa-btn");
+  if (!btn) return;
+  if (isStandalonePWA()) {
+    btn.classList.add("hidden");
+    return;
+  }
+  if (state.installPrompt || isIOSDevice()) {
+    btn.classList.remove("hidden");
+  } else {
+    btn.classList.add("hidden");
+  }
+}
+
+function openPWAHelp() {
+  const title = state.config?.settings?.title || "Homelab";
+  $("#pwa-modal-title").textContent = `Install ${title}`;
+  const body = $("#pwa-modal-body");
+  if (isIOSDevice()) {
+    body.innerHTML = `
+      <ol class="pwa-steps">
+        <li>Open this dashboard in <strong>Safari</strong>.</li>
+        <li>Tap the <strong>Share</strong> button in the browser toolbar.</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+        <li>Tap <strong>Add</strong> to install as a standalone app.</li>
+      </ol>
+    `;
+  } else {
+    body.innerHTML = `
+      <ol class="pwa-steps">
+        <li>Make sure you are visiting over <strong>HTTPS</strong>.</li>
+        <li>Open your browser menu (<strong>⋮</strong> or <strong>⋯</strong>).</li>
+        <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+      </ol>
+    `;
+  }
+  $("#pwa-help-backdrop").classList.remove("hidden");
+}
+
+function closePWAHelp() {
+  $("#pwa-help-backdrop")?.classList.add("hidden");
+}
+
+async function triggerPWAInstall() {
+  if (state.installPrompt) {
+    const promptEvent = state.installPrompt;
+    state.installPrompt = null;
+    promptEvent.prompt();
+    try {
+      const choice = await promptEvent.userChoice;
+      if (choice.outcome === "accepted") {
+        showToast("Installing app…");
+      }
+    } catch {}
+    syncInstallButton();
+    return;
+  }
+  openPWAHelp();
+}
+
+function initPWA() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    state.installPrompt = e;
+    syncInstallButton();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    state.installPrompt = null;
+    syncInstallButton();
+    showToast("Dashboard installed as app");
+  });
+
+  window.addEventListener("offline", () => showToast("Offline — showing cached dashboard"));
+  window.addEventListener("online", () => {
+    showToast("Back online");
+    pollStats();
+    pollStatus();
+  });
+
+  syncInstallButton();
 }
 
 (async function init() {
   buildPresets();
   bindEvents();
+  initPWA();
   await loadAll(false);
   await Promise.all([pollStats(), pollStatus()]);
   setInterval(pollStats, 3000);
