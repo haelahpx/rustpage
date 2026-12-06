@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rustpage — Ultra-Lightweight Homelab Dashboard in Rust</title>
+  <meta name="description" content="An ultra-lightweight (~2.6 MiB RAM), deeply customizable, installable PWA homelab dashboard written in Rust. Drop-in YAML compatible with Homepage." />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta property="og:title" content="Rustpage — Ultra-Lightweight Homelab Dashboard" />
+  <meta property="og:description" content="~2.6 MiB RAM, ~20 MB Alpine image, 8 live themes, iOS/Android App Groups layout, installable PWA, and drop-in Homepage YAML compatibility." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://haelahpx.github.io/rustpage/icon-512.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="nav-brand">
+        <img src="./favicon.svg" alt="Rustpage logo" class="nav-logo" />
+        <span>Rustpage</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#demo">Live Demo</a>
+        <a href="#features">Features</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#quickstart">Quick Start</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-ghost" href="https://github.com/haelahpx/rustpage" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn-primary" href="#quickstart">Deploy Now</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          <span>Single Rust Binary • ~2.6 MiB RAM • Installable PWA</span>
+        </div>
+        <h1>Your homelab dashboard,<br /><span class="gradient-text">at a fraction of the RAM.</span></h1>
+        <p class="hero-sub">
+          <strong>Rustpage</strong> is an ultra-lightweight, zero-framework homelab dashboard built in Rust as a drop-in YAML alternative to Homepage — featuring iOS/Android App Groups, live Theme Studio, system telemetry, container monitoring, and native mobile PWA installation.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#demo">Try Interactive Demo</a>
+          <a class="btn btn-secondary btn-lg" href="#quickstart">Docker Quick Start</a>
+          <a class="btn btn-ghost btn-lg" href="https://github.com/haelahpx/rustpage" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric">
+            <div class="metric-val">~2.6 MiB</div>
+            <div class="metric-label">Runtime RAM</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">~20 MB</div>
+            <div class="metric-label">Alpine Docker Image</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">8 Presets</div>
+            <div class="metric-label">Live Theme Studio</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">100% PWA</div>
+            <div class="metric-label">Android, iOS &amp; Desktop</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Live Showcase -->
+    <section id="demo" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Interactive Preview</span>
+          <h2>Experience Rustpage right in your browser</h2>
+          <p>Switch between all 8 built-in theme presets, toggle App Groups vs. Classic List, preview mobile PWA mode, or open the Command Palette.</p>
+        </div>
+
+        <!-- Demo Toolbar -->
+        <div class="demo-controls">
+          <div class="control-group">
+            <span class="control-label">Theme Preset</span>
+            <div id="demo-presets" class="preset-pills" role="group" aria-label="Theme presets"></div>
+          </div>
+          <div class="control-row">
+            <div class="segmented" role="group" aria-label="Layout style">
+              <button class="seg-btn active" data-layout="apps">App Groups</button>
+              <button class="seg-btn" data-layout="list">Classic List</button>
+            </div>
+            <div class="segmented" role="group" aria-label="Viewport size">
+              <button class="seg-btn active" data-viewport="desktop">Desktop</button>
+              <button class="seg-btn" data-viewport="mobile">Mobile PWA</button>
+            </div>
+            <label class="demo-check">
+              <input type="checkbox" id="demo-labels-toggle" />
+              <span>App Labels</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Embedded Live Dashboard Frame -->
+        <div id="preview-stage" class="preview-stage viewport-desktop">
+          <div class="browser-chrome">
+            <div class="chrome-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="chrome-url">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>home.example.lan</span>
+            </div>
+            <div class="chrome-pill">PWA Ready</div>
+          </div>
+
+          <div id="rp-preview" class="rp-canvas" data-card-style="minimal" data-tone="dark">
+            <div id="rp-bg" class="rp-bg"></div>
+            <div class="rp-shell">
+              <div class="rp-topbar">
+                <div class="rp-brand">
+                  <div id="rp-brand-icon" class="rp-brand-icon"></div>
+                  <span class="rp-title">Homelab</span>
+                  <span id="rp-clock" class="rp-clock"></span>
+                </div>
+                <div class="rp-actions">
+                  <button id="rp-search-btn" class="rp-search-trigger" type="button">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span>Search services…</span>
+                    <kbd>Ctrl K</kbd>
+                  </button>
+                  <button id="rp-install-demo" class="rp-icon-btn" type="button" title="Install PWA">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  </button>
+                  <button id="rp-layout-btn" class="rp-icon-btn" type="button" title="Toggle layout">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div id="rp-stats" class="rp-stats"></div>
+              <div id="rp-services" class="rp-services mode-apps"></div>
+              <div id="rp-bookmarks" class="rp-bookmarks mode-apps"></div>
+
+              <!-- Simulated Command Palette inside Preview -->
+              <div id="rp-palette-backdrop" class="rp-palette-backdrop hidden">
+                <div class="rp-palette">
+                  <div class="rp-palette-input-wrap">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input id="rp-palette-input" type="text" placeholder="Filter services, bookmarks, or type !g !gh !yt..." autocomplete="off" />
+                    <kbd>Esc</kbd>
+                  </div>
+                  <div id="rp-palette-results" class="rp-palette-results"></div>
+                </div>
+              </div>
+
+              <div id="rp-toast" class="rp-toast hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Built for Self-Hosters</span>
+          <h2>Everything you want, none of the bloat</h2>
+          <p>Zero Node.js runtime, zero React hydration lag. A single statically linked Rust binary with an embedded vanilla frontend.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Tiny Footprint</h3>
+            <p>Runs in ~2–3 MiB RAM with a 2-thread Tokio runtime and ships in a ~20 MB Alpine container — ideal for Raspberry Pi, mini PCs, and low-RAM VPS nodes.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>Installable Mobile PWA</h3>
+            <p>Full Web App Manifest, embedded PNG &amp; maskable icons, Apple Touch Icon, Service Worker offline shell, safe-area insets, and a one-tap Install flow.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🗂️</div>
+            <h3>App Groups &amp; Classic List</h3>
+            <p>Switch instantly between iOS/Android-style rounded app folders with a floating bookmark dock or a dense Classic List layout.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🎨</div>
+            <h3>Live Theme &amp; Config Studio</h3>
+            <p>Press <code>Ctrl+,</code> to customize colors, 8 presets, glass/solid/brutalist styles, wallpapers, blur, live <code>rustpage.css</code>, and YAML files with validation.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">📄</div>
+            <h3>Drop-In Homepage YAML</h3>
+            <p>Reuse your existing <code>services.yaml</code>, <code>bookmarks.yaml</code>, <code>settings.yaml</code>, <code>widgets.yaml</code>, and <code>docker.yaml</code> configs with no migration friction.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🩺</div>
+            <h3>Live Telemetry &amp; Health</h3>
+            <p>Monitors CPU %, RAM, Swap, Disk mounts, CPU thermal zones, uptime, HTTP/HTTPS <code>siteMonitor</code> latency, and Docker container states via <code>docker-socket-proxy</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Benchmarks -->
+    <section id="benchmarks" class="section">
+      <div class="container">
+        <div class="bench-card">
+          <div class="bench-left">
+            <span class="eyebrow">Efficiency First</span>
+            <h2>55× lighter than Next.js dashboards</h2>
+            <p>Keep your homelab RAM for your actual workloads — Jellyfin, databases, containers, and VMs — not for rendering a bookmark page.</p>
+          </div>
+          <div class="bench-bars">
+            <div class="bench-row">
+              <div class="bench-meta">
+                <strong>Rustpage (Rust + Axum)</strong>
+                <span class="accent-text">~2.6 MiB RAM</span>
+              </div>
+              <div class="bench-track">
+                <div class="bench-fill highlight" style="width: 3.5%"></div>
+              </div>
+            </div>
+            <div class="bench-row">
+              <div class="bench-meta">
+                <span>Typical Go / Python Dashboard</span>
+                <span class="muted-text">~35–60 MiB RAM</span>
+              </div>
+              <div class="bench-track">
+                <div class="bench-fill" style="width: 34%"></div>
+              </div>
+            </div>
+            <div class="bench-row">
+              <div class="bench-meta">
+                <span>Next.js Dashboard (Homepage)</span>
+                <span class="muted-text">~140+ MiB RAM</span>
+              </div>
+              <div class="bench-track">
+                <div class="bench-fill" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start -->
+    <section id="quickstart" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Up in 60 Seconds</span>
+          <h2>Quick Start with Docker Compose</h2>
+          <p>Clone the repository, mount your YAML config folder, and launch with a 48 MiB memory cap.</p>
+        </div>
+
+        <div class="code-box">
+          <div class="code-tabs">
+            <div class="code-tab-list" role="tablist">
+              <button class="code-tab active" data-code="compose" role="tab">docker-compose.yml</button>
+              <button class="code-tab" data-code="services" role="tab">services.yaml</button>
+              <button class="code-tab" data-code="bookmarks" role="tab">bookmarks.yaml</button>
+              <button class="code-tab" data-code="cli" role="tab">Clone &amp; Run</button>
+            </div>
+            <button id="copy-code-btn" class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code id="code-display"></code></pre>
+        </div>
+
+        <div class="security-callout">
+          <strong>Security tip:</strong> Rustpage includes an in-browser Theme, CSS, and YAML editor with no built-in login. Keep it inside your LAN / VPN (Tailscale, WireGuard), or place it behind reverse-proxy authentication (Authelia, Authentik, Cloudflare Access, or Basic Auth) when exposed over HTTPS.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./favicon.svg" alt="" width="22" height="22" />
+        <span><strong>Rustpage</strong> — Built in Rust by <a href="https://github.com/haelahpx" target="_blank" rel="noopener noreferrer">haelahpx</a></span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/haelahpx/rustpage" target="_blank" rel="noopener noreferrer">Source Code</a>
+        <a href="https://github.com/haelahpx/rustpage/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+        <a href="https://github.com/haelahpx/rustpage/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./demo.js"></script>
+</body>
+</html>

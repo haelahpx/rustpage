@@ -2,6 +2,8 @@
 
 An ultra-lightweight, deeply customizable homelab dashboard written in Rust — built as a drop-in, low-RAM alternative to [Homepage](https://gethomepage.dev).
 
+🌐 **Showcase & Interactive Demo:** [haelahpx.github.io/rustpage](https://haelahpx.github.io/rustpage/)
+
 - **~2.6 MiB RAM** at runtime (~55x smaller than Next.js Homepage)
 - **~20 MB** Alpine Docker image (single static binary with embedded frontend)
 - **Drop-in YAML config** compatible with Homepage's `services.yaml`, `bookmarks.yaml`, `settings.yaml`, `widgets.yaml`, and `docker.yaml`
@@ -51,3 +53,11 @@ services:
 | `Ctrl+K` or `/` | Open Command Palette / Search |
 | `Ctrl+,` | Open Theme & Config Studio |
 | `Esc` | Close modal or drawer |
+
+## Security Note
+
+Rustpage includes an in-browser Theme, CSS, and YAML editor (`/api/theme`, `/api/custom-css`, `/api/raw/*`) with **no built-in authentication**. Keep Rustpage on your private LAN / VPN (e.g., Tailscale, WireGuard), or place it behind reverse-proxy authentication (Authelia, Authentik, Cloudflare Access, or HTTP Basic Auth) if exposing it over the internet.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
